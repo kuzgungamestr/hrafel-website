@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>İstatistikler / Hrafel Studio</title>
+<link rel="icon" href="../favicon.ico?v=hrafel" sizes="any">
+<link rel="icon" type="image/png" href="../favicon-32.png?v=hrafel">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=hrafel">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#ece6d8;--mute:#a8a294;--red:#c8161d;--win:#f4b81c;--line:#26262b;--card:#151518}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.top img{width:48px;height:48px;border-radius:50%}
+.top b{font:800 20px system-ui,sans-serif}
+h1{font:800 32px/1.1 system-ui,sans-serif;margin:0 0 18px}
+.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.sun{width:120px;height:120px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
+.sun b{font:800 40px/1 system-ui,sans-serif}
+.hero span{display:block;font-size:20px;font-weight:700}
+.hero small{color:var(--mute);font-size:15px}
+h2{font-size:19px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card b{display:block;font:800 36px/1.1 system-ui,sans-serif}
+.card span{font-weight:700}
+.card small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--win)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button{background:var(--red);color:#fff;border:0}
+.btn{border:1px solid var(--line);color:var(--ink)}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--win);outline-offset:3px}
+.small{font-size:14px;color:var(--mute);margin-top:18px}
+.err{color:var(--win)}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><img src="../img/hrafel-logo-128.webp" alt=""><b>Hrafel Studio</b></div>
+<h1>Site istatistikleri</h1>
+<div class="hero"><div class="sun"><b id="tot">…</b></div><div><span>Toplam ziyaret</span><small id="uniq">Yükleniyor</small></div></div>
+<h2>Sayfalar</h2>
+<div class="grid" id="pages"></div>
+<h2>Tıklamalar</h2>
+<div class="grid" id="clicks"></div>
+<div class="row"><button id="again" type="button">Yenile</button><a class="btn" href="https://kuzgungames.goatcounter.com" target="_blank" rel="noopener">GoatCounter paneli</a></div>
+<p class="small" id="upd"></p>
+<p class="small">Bu sayfa menüde yok ve arama motorlarına kapalı. Ziyaretin sayılmaz. GoatCounter sayıları birkaç saat gecikmeli yenileyebilir.</p>
+</main>
+<script>
+{
+const base='https://kuzgungames.goatcounter.com/counter/';
+const pages=[['%2F','Ana sayfa']];
+const clicks=[['tik-teste-katil','Kapalı teste katıl','Teste katılma sayfasına gidenler'],['tik-basin-kiti','Basın kiti','Basın bölümünü açanlar'],['tik-eposta','E-posta','E-posta bağlantısına dokunanlar']];
+const f=n=>n.toLocaleString('tr-TR');
+const num=v=>parseInt(String(v??0).replace(/\D/g,''),10)||0;
+const get=p=>fetch(base+p+'.json',{cache:'no-store'}).then(r=>r.status===404?{count:0,count_unique:0}:r.ok?r.json():Promise.reject(r.status)).then(d=>({n:num(d.count),u:num(d.count_unique)}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=(t,s,v,tot)=>{const p=tot>0?Math.min(100,Math.round(v.n/tot*100)):0;return `<div class="card"><b>${f(v.n)}</b><span>${esc(t)}</span><small>${esc(s)}${tot>0?' · %'+p:''}</small><div class="bar"><i style="width:${p}%"></i></div></div>`};
+const load=async()=>{
+  const upd=document.getElementById('upd');upd.textContent='Yükleniyor…';upd.className='small';
+  try{
+    const [t,...rest]=await Promise.all([get('TOTAL'),...pages.map(p=>get(p[0])),...clicks.map(c=>get(c[0]))]);
+    const pv=rest.slice(0,pages.length),cv=rest.slice(pages.length);
+    document.getElementById('tot').textContent=f(t.n);
+    document.getElementById('uniq').textContent=f(t.u)+' tekil ziyaretçi';
+    document.getElementById('pages').innerHTML=pages.map((p,i)=>card(p[1],f(pv[i].u)+' tekil',pv[i],t.n)).join('');
+    document.getElementById('clicks').innerHTML=clicks.map((c,i)=>card(c[1],c[2],cv[i],t.n)).join('');
+    upd.textContent='Son okuma: '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'. Her 5 dakikada kendi yenilenir.';
+  }catch(e){upd.textContent='Sayılar okunamadı. Biraz sonra Yenile\'ye bas.';upd.className='small err'}
+};
+document.getElementById('again').addEventListener('click',load);
+load();setInterval(load,300000);
+}
+</script>
+</body>
+</html>

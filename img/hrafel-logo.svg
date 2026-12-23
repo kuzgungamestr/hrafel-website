@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="200 57 770 770"><rect x="200" y="57" width="770" height="770" fill="#151719"/><g transform="translate(0,10)">
+  <!-- Sculpted corvid silhouette: three neck facets rise into the crown and beak. -->
+  <path fill="#ECE9E0" d="M360 635 L431 543 L375 559 L467 448 L422 459 L475 363
+    Q478 292 534 253 Q584 220 647 240 Q700 254 729 294
+    C761 304 785 325 811 366 L729 352 L674 396
+    L629 484 L532 575 L452 635 Z"/>
+  <!-- A split in the silhouette forms the lower beak and chin. -->
+  <path fill="#151719" d="M650 323 L730 329 L778 352 L728 342 L668 387 L628 449
+    L650 376 L621 359 Z"/>
+  <!-- Deliberate negative-space facet evokes a folded wing/forged metal. -->
+  <path fill="#151719" d="M556 422 L598 403 L566 479 L481 554 L432 570 L485 507 Z"/>
+  <path fill="#D98248" d="M660 292 L694 291 L680 306 L654 309 Z"/>
+</g>
+</svg>
