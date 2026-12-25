@@ -228,6 +228,8 @@ button{font:inherit;color:inherit}
 .radyo-sec button:hover,.radyo-sec button[aria-pressed=true]{border-color:var(--kor)}
 .radyo-sec b{display:block;font-weight:650}
 .radyo-sec span{font-size:15px;color:var(--soluk)}
+.radyo-sec button[hidden]{display:none}
+.fm-yer:not(:empty)+.radyo-ic{padding-top:14px}
 .radyo iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#000}
 
 /* buyuk goruntu */
