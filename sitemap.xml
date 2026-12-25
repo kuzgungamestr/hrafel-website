@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hrafel.com/</loc></url>
+  <url><loc>https://hrafel.com/en/</loc></url>
+  <url><loc>https://hrafel.com/kulube/</loc></url>
+  <url><loc>https://hrafel.com/en/kulube/</loc></url>
+  <url><loc>https://hrafel.com/studyo/</loc></url>
+  <url><loc>https://hrafel.com/en/studio/</loc></url>
+  <url><loc>https://hrafel.com/gunluk/</loc></url>
+  <url><loc>https://hrafel.com/en/journal/</loc></url>
+  <url><loc>https://hrafel.com/basin/</loc></url>
+  <url><loc>https://hrafel.com/en/press/</loc></url>
+  <url><loc>https://hrafel.com/destek/</loc></url>
+  <url><loc>https://hrafel.com/en/support/</loc></url>
+  <url><loc>https://hrafel.com/gizlilik/</loc></url>
+  <url><loc>https://hrafel.com/en/privacy/</loc></url>
+  <url><loc>https://hrafel.com/sartlar/</loc></url>
+  <url><loc>https://hrafel.com/en/terms/</loc></url>
   <url><loc>https://hrafel.com/test/</loc></url>
   <url><loc>https://hrafel.com/kuzgo-not/</loc></url>
 </urlset>
