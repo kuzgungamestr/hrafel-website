@@ -243,7 +243,7 @@ button{font:inherit;color:inherit}
 .bildirim{position:fixed;z-index:50;left:50%;bottom:28px;transform:translateX(-50%);background:#ece9e0;color:#191b1d;padding:12px 20px;border-radius:4px;font-weight:650;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:calc(100vw - 32px)}
 .bildirim[hidden]{display:none}
 
-@media(max-width:1040px){
+@media(max-width:1120px){
 .menu-ac{display:inline-flex}
 .menu{display:none;position:absolute;left:0;right:0;top:var(--tepe);background:var(--ust);flex-direction:column;padding:8px var(--kenar) 22px;border-bottom:1px solid var(--cizgi);gap:0}
 .menu.acik-menu{display:flex}
@@ -288,5 +288,56 @@ body{font-size:17px}
 }
 @media(max-width:430px){.radyo-ac .yazisi{display:none}.marka{font-size:16px;gap:8px}.marka .kuzgun{width:32px;height:32px}.araclar{gap:6px}.araclar .arac{padding:0;width:44px}.ust{padding-inline:12px}.ust .ic{gap:8px}}
 @media(max-width:344px){.marka span span{display:none}}
+/* Projeler: tek sokak, solu gece (Kulube), sagi gunduz (Kuzgun Games) */
+.projeler .giris{margin-top:18px}
+.ikiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(28px,3.6vw,52px);border-radius:10px;overflow:hidden}
+.ikiz article{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(620px,58vw,780px);padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;align-items:flex-start}
+.ikiz .resim{position:absolute;z-index:-1;left:0;right:0;bottom:0}
+.ikiz .resim img{width:100%}
+.ikiz .gece{background:#09112a;color:#f3f0e8}
+.ikiz .gece::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(7,14,36,.4),rgba(7,14,36,.25) 38%,rgba(7,14,36,0) 56%)}
+.ikiz .gunduz-yan{background:linear-gradient(#7fd0f2,#c9ecf7);color:#231c3d}
+.ikiz h3{display:flex;align-items:center;height:58px}
+.ikiz .kulube-yazi{width:auto;height:44px;filter:none}
+.kuzgun-yazi{height:56px;width:auto;color:#231c3d}
+.ikiz p{margin-top:12px;font-size:18px;line-height:1.42;max-width:32ch}
+.ikiz .hal{font-weight:650;margin-top:8px}
+.ikiz .gece .hal{color:var(--lamba)}
+.ikiz .dizi{margin-top:20px;gap:10px;width:100%}
+.ikiz .d{min-height:48px;padding:10px 20px}
+.ikiz .gece .d{border-color:rgba(243,240,232,.65);background:rgba(7,14,36,.55);color:#f3f0e8}
+.ikiz .gece .d:hover{background:#f3f0e8;color:#070e24}
+.ikiz .gunduz-yan .d{border-color:#231c3d;background:rgba(255,255,255,.55);color:#231c3d}
+.ikiz .gunduz-yan .d:hover{background:#231c3d;color:#fff}
+.ikiz .d.ana,.ikiz .d.ana:hover{background:var(--kor);border-color:var(--kor);color:#151719}
+.ikiz .d.ana:hover{background:#efa36c;border-color:#efa36c}
+.ayrica{margin-top:24px;color:var(--soluk)}
+/* Kuzgun Games sayfasi */
+body.mahalle{--ust:#7fd0f2}
+.mah{background:linear-gradient(#7fd0f2,#a9dff3 46%,#c9ecf7);color:#231c3d;padding-top:clamp(36px,5vw,72px)}
+.mah .soz{padding-inline:var(--kenar)}
+.mah .kuzgun-yazi{height:auto;width:min(620px,100%)}
+.mah .giris{color:#231c3d;margin-top:20px;font-weight:500}
+.mah .dizi .d{border-color:#231c3d}
+.mah .dizi .d.ana{background:#231c3d;color:#fff}
+.mah .dizi .d.ana:hover{background:#d8392b;border-color:#d8392b}
+.mah picture{display:block;margin-top:-10px}
+.mah picture img{width:100%}
+.menu a{white-space:nowrap}
+.oyunlar h3{display:block}
+.oyunlar a{display:block;text-decoration:none;color:inherit}
+.oyunlar img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.oyunlar a:hover h3{text-decoration:underline;text-decoration-color:var(--kor);text-decoration-thickness:2px;text-underline-offset:5px}
+.komsu{position:relative;isolation:isolate;overflow:hidden;background:#09112a;color:#f3f0e8;padding:clamp(64px,8vw,120px) var(--kenar)}
+.komsu picture{position:absolute;z-index:-2;inset:0}
+.komsu picture img{width:100%;height:100%;object-fit:cover;object-position:50% 82%}
+.komsu::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(7,14,36,.9),rgba(7,14,36,.55) 40%,rgba(7,14,36,0) 66%)}
+.komsu .giris{color:#d9dbe0;margin-top:14px;max-width:34ch}
+.komsu .d{border-color:rgba(243,240,232,.65);background:rgba(7,14,36,.55)}
+.komsu .d:hover{background:#f3f0e8;color:#070e24}
+@media(min-width:1121px) and (max-width:1220px){.menu a{padding-inline:9px}}
+@media(max-width:860px){.ikiz{grid-template-columns:minmax(0,1fr)}.ikiz article{min-height:0;aspect-ratio:auto;height:clamp(600px,150vw,860px)}}
+@media(max-width:700px){.ikiz{margin-inline:calc(var(--kenar)*-1);border-radius:0}.ikiz article{padding:26px var(--kenar)}.ikiz .kulube-yazi{height:38px}.kuzgun-yazi{height:46px}.ikiz h3{height:48px}.ikiz .d{flex:1;padding:10px 12px}
+.mah picture{margin-top:14px}.komsu{padding-block:44px 250px}.komsu picture img{object-position:62% 100%}.komsu::after{background:linear-gradient(180deg,rgba(7,14,36,.92) 42%,rgba(7,14,36,0) 70%)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.yagmur{display:none}}
 @media print{.ust,.radyo,.alt-serit,.dizi{display:none}body{background:#fff;color:#000}}
