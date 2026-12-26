@@ -210,8 +210,8 @@ body{background:#151719}header{border-color:#484b4c!important;background:#151719
 <script>
 /* Ziyaret sayaci: GoatCounter (cerezsiz), ana siteyle ayni hesap */
 const GC = 'https://kuzgungames.goatcounter.com';
-window.goatcounter = {no_onload: false};
-{
+window.goatcounter = {no_onload: false, path: '/hrafel' + location.pathname.replace(/\/$/, '')};
+if (/^(www\.)?hrafel\.com$/.test(location.hostname)) {
   const sc = document.createElement('script');
   sc.async = true; sc.src = 'https://gc.zgo.at/count.js'; sc.dataset.goatcounter = GC + '/count';
   document.head.appendChild(sc);
