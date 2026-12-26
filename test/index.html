@@ -155,5 +155,14 @@ document.getElementById("lang").onclick = function () {
 };
 render();
 </script>
+<script>
+/* Existing privacy-friendly studio counter; canonical, Hrafel-only page path. */
+if (/^(www\.)?hrafel\.com$/.test(location.hostname)) {
+  window.goatcounter = {no_onload: false, path: '/hrafel/test'};
+  const gc = document.createElement('script');
+  gc.async = true; gc.src = 'https://gc.zgo.at/count.js'; gc.dataset.goatcounter = 'https://kuzgungames.goatcounter.com/count';
+  document.head.appendChild(gc);
+}
+</script>
 </body>
 </html>
