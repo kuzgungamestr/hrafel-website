@@ -11,7 +11,8 @@ const taslak = window.HRAFEL_TASLAK || null;
 
 /* Ziyaret sayimi: GoatCounter, cerezsiz. Eski olay adlari korunur. */
 const GC = 'https://kuzgungames.goatcounter.com';
-window.goatcounter = window.goatcounter || {no_onload: false};
+const hrafelYol = path => '/hrafel' + path.replace(/\/$/, '');
+window.goatcounter = {...(window.goatcounter || {}), no_onload: false, path: hrafelYol(location.pathname)};
 if (canli) {
   const s = document.createElement('script');
   s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = GC + '/count';
@@ -21,9 +22,10 @@ const say = (path, title) => { try { window.goatcounter.count && window.goatcoun
 let ziyaret = 0;
 const ziyaretYaz = () => {
   const k = $('#ziyaret'); if (!k || ziyaret < 1000) return;
-  $('b', k).textContent = ziyaret.toLocaleString(en() ? 'en-US' : 'tr-TR'); k.hidden = false;
+  const b = $('b', k); b.textContent = ziyaret.toLocaleString(en() ? 'en-US' : 'tr-TR');
+  k.replaceChildren(document.createTextNode(de('Ana sayfa ', 'Homepage opened ')), b, document.createTextNode(de(' kez açıldı', ' times'))); k.hidden = false;
 };
-if (canli) fetch(GC + '/counter/TOTAL.json').then(r => r.ok ? r.json() : Promise.reject())
+if (canli) fetch(GC + '/counter/' + encodeURIComponent('/hrafel') + '.json').then(r => r.ok ? r.json() : Promise.reject())
   .then(d => { ziyaret = parseInt(String(d.count).replace(/\D/g, ''), 10) || 0; ziyaretYaz(); }).catch(() => {});
 addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
@@ -195,7 +197,7 @@ if (!taslak) {
     e.preventDefault();
     getir(u.pathname).then(y => {
       history.pushState({}, '', u.pathname + u.hash); yerlestir(y, u.hash.slice(1));
-      try { window.goatcounter.count && window.goatcounter.count({path: u.pathname}); } catch (h) {}
+      try { window.goatcounter.count && window.goatcounter.count({path: hrafelYol(u.pathname)}); } catch (h) {}
     }).catch(() => { location.href = a.href; });
   });
   let yol0 = location.pathname;
