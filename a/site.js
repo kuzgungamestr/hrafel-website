@@ -6,7 +6,7 @@ const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [..
 const sakin = matchMedia('(prefers-reduced-motion: reduce)');
 const en = () => root.lang === 'en';
 const de = (tr, eng) => en() ? eng : tr;
-const canli = /^(www\.)?hrafel\.com$/.test(location.hostname);
+const canli = !/(?:^|[?&])hrafel_qa=1(?:&|$)/.test(location.search) && /^(www\.)?hrafel\.com$/.test(location.hostname);
 const taslak = window.HRAFEL_TASLAK || null;
 
 /* Hrafel sayfa ve olay sayaçları. */
