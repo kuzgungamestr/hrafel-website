@@ -39,6 +39,7 @@ li h2{font-size:clamp(22px,4vw,28px);letter-spacing:-.015em;margin-bottom:8px}li
 .btn:hover{background:#efa36c}.btn.alt{background:none;border:1.5px solid var(--yazi);color:var(--yazi)}.btn.alt:hover{background:var(--yazi);color:var(--zemin)}
 .small{margin-top:26px;color:var(--soluk)}@media(max-width:600px){.btn{width:100%}}
 </style>
+<script src="/a/analysis.js?v=301226e" defer></script>
 </head>
 <body>
 <main>
@@ -162,7 +163,7 @@ render();
 </script>
 <script>
 /* Existing privacy-friendly studio counter; canonical, Hrafel-only page path. */
-if (/^(www\.)?hrafel\.com$/.test(location.hostname)) {
+if (new URLSearchParams(location.search).get("hrafel_qa") !== "1" && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1" && /^(www\.)?hrafel\.com$/.test(location.hostname)) {
   window.goatcounter = {no_onload: false, path: '/hrafel/test'};
   const gc = document.createElement('script');
   gc.async = true; gc.src = 'https://gc.zgo.at/count.js'; gc.dataset.goatcounter = 'https://kuzgungames.goatcounter.com/count';

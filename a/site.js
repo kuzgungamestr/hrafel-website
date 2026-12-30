@@ -6,7 +6,7 @@ const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [..
 const sakin = matchMedia('(prefers-reduced-motion: reduce)');
 const en = () => root.lang === 'en';
 const de = (tr, eng) => en() ? eng : tr;
-const canli = !/(?:^|[?&])hrafel_qa=1(?:&|$)/.test(location.search) && /^(www\.)?hrafel\.com$/.test(location.hostname);
+const canli = !navigator.globalPrivacyControl && navigator.doNotTrack !== '1' && !/(?:^|[?&])hrafel_qa=1(?:&|$)/.test(location.search) && /^(www\.)?hrafel\.com$/.test(location.hostname);
 const taslak = window.HRAFEL_TASLAK || null;
 
 /* Hrafel sayfa ve olay sayaçları. */
@@ -59,10 +59,13 @@ const sahne = () => {
   } else bitir();
   if (sakin.matches) return;
   const c = $('.yagmur', s), x = c.getContext('2d'); let w, h, gor = true, raf = 0, son = 0;
-  const damla = Array.from({length: 90}, () => ({x: Math.random(), y: Math.random(), v: .8 + Math.random() * .5, l: 9 + Math.random() * 12}));
-  const boy = () => { const d = Math.min(2, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); };
+  if (!x) return;
+  const compact = matchMedia('(max-width:700px)').matches;
+  const damla = Array.from({length: compact ? 48 : 90}, () => ({x: Math.random(), y: Math.random(), v: .8 + Math.random() * .5, l: 9 + Math.random() * 12}));
+  const boy = () => { const d = Math.min(compact ? 1.5 : 2, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); };
   const ciz = t => {
     raf = 0; if (!gor || document.hidden || !c.isConnected) return;
+    if (!w || !h || (compact && t - son < 30)) { raf=requestAnimationFrame(ciz); return; }
     const dt = Math.min(50, t - son); son = t;
     x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(214,228,250,.2)'; x.lineWidth = 1; x.beginPath();
     for (const p of damla) {
@@ -183,6 +186,7 @@ const yerlestir = (yeni, hash) => {
   const oneri = yeni.dok.querySelector('.dil-oneri');
   if (oneri) $('.ust').before(document.importNode(oneri, true));
   hazirla();
+  window.dispatchEvent(new Event('hrafel-page'));
   const h = hash && document.getElementById(hash);
   if (h) h.scrollIntoView(); else { scrollTo({top: 0, behavior: 'instant'}); }
   const o = $('main'); o.tabIndex = -1; o.focus({preventScroll: true});
