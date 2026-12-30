@@ -107,7 +107,7 @@ body{background:#151719}header{border-color:#484b4c!important;background:#151719
 
 <header class="top">
   <div class="wrap">
-    <a class="home" href="../"><img src="../img/hrafel-logo-128.webp" alt="" width="32" height="32"><span class="tr">Hrafel Studio</span><span class="en">Hrafel Studio</span></a>
+    <a class="home" href="/" data-en="/en/"><img src="../img/hrafel-logo-128.webp" alt="" width="32" height="32"><span class="tr">Hrafel Studio</span><span class="en">Hrafel Studio</span></a>
     <div class="lang" role="group" aria-label="Dil / Language">
       <button id="l-tr" type="button" aria-pressed="true">TR</button>
       <button id="l-en" type="button" aria-pressed="false">EN</button>
@@ -132,7 +132,7 @@ body{background:#151719}header{border-color:#484b4c!important;background:#151719
       <div class="wl">
         <p class="lbl"><span class="tr">Çıktığında haber verelim</span><span class="en">Get notified at launch</span></p>
         <a class="go" href="https://docs.google.com/forms/d/e/1FAIpQLScgojbexOcrWl1MBzlp8JvvMXQYsYhvah-A4tLIfLtF9NnkEg/viewform" target="_blank" rel="noopener" data-wl><span class="tr">Bekleme listesine katıl</span><span class="en">Join the waitlist</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <p class="note"><span class="tr">Sadece e-posta adresini sorar, çıkışta bir e-posta atarız. Başka bir şey göndermeyiz. <a href="../#gizlilik">Gizlilik</a></span><span class="en">It only asks for your email. We'll send one email at launch and nothing else. <a href="../#gizlilik">Privacy</a></span></p>
+        <p class="note"><span class="tr">Sadece e-posta adresini sorar, çıkışta bir e-posta atarız. Başka bir şey göndermeyiz. <a href="/gizlilik/">Gizlilik</a></span><span class="en">It only asks for your email. We'll send one email at launch and nothing else. <a href="/en/privacy/">Privacy</a></span></p>
       </div>
     </div>
     <div class="art">
@@ -203,7 +203,7 @@ body{background:#151719}header{border-color:#484b4c!important;background:#151719
 <footer>
   <div class="wrap">
     <span>© 2026 Hrafel Studio</span>
-    <span><a href="../"><span class="tr">Ana sayfa</span><span class="en">Home</span></a> · <a href="../#gizlilik"><span class="tr">Gizlilik politikası</span><span class="en">Privacy policy</span></a> · <a href="../#iletisim"><span class="tr">İletişim</span><span class="en">Contact</span></a></span>
+    <span><a href="/" data-en="/en/"><span class="tr">Ana sayfa</span><span class="en">Home</span></a> · <a href="/gizlilik/" data-en="/en/privacy/"><span class="tr">Gizlilik politikası</span><span class="en">Privacy policy</span></a> · <a href="/destek/#iletisim" data-en="/en/support/#iletisim"><span class="tr">İletişim</span><span class="en">Contact</span></a></span>
   </div>
 </footer>
 
@@ -224,6 +224,10 @@ const bt = document.getElementById('l-tr'), be = document.getElementById('l-en')
 const setLang = l => {
   if (l === 'en') root.dataset.l = 'en'; else delete root.dataset.l;
   root.lang = l;
+  document.querySelectorAll('a[data-en]').forEach(a => {
+    a.dataset.tr ||= a.getAttribute('href');
+    a.href = l === 'en' ? a.dataset.en : a.dataset.tr;
+  });
   bt.setAttribute('aria-pressed', l !== 'en'); be.setAttribute('aria-pressed', l === 'en');
   document.title = l === 'en' ? 'Kuzgo Notes · Coming soon · Hrafel Studio' : 'Kuzgo Not · Yakında · Hrafel Studio';
   try { localStorage.setItem('kg-lang', l) } catch (e) {}
@@ -236,7 +240,7 @@ be.addEventListener('click', () => setLang('en'));
 }
 
 /* Bekleme listesi: Google Forms yeni sekmede acilir, tiklama GoatCounter'da sayilir */
-document.querySelectorAll('[data-wl]').forEach(a => a.addEventListener('click', () => tap('kuzgo-not-bekleme', 'Kuzgo Not bekleme listesi')));
+document.querySelectorAll('[data-wl]').forEach(a => a.addEventListener('click', () => tap('hrafel-kuzgo-not-bekleme', 'Kuzgo Not bekleme listesi')));
 </script>
 </body>
 </html>

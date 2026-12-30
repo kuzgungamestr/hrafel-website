@@ -9,7 +9,7 @@ const de = (tr, eng) => en() ? eng : tr;
 const canli = /^(www\.)?hrafel\.com$/.test(location.hostname);
 const taslak = window.HRAFEL_TASLAK || null;
 
-/* Ziyaret sayimi: GoatCounter, cerezsiz. Eski olay adlari korunur. */
+/* Hrafel sayfa ve olay sayaçları. */
 const GC = 'https://kuzgungames.goatcounter.com';
 const hrafelYol = path => '/hrafel' + path.replace(/\/$/, '');
 window.goatcounter = {...(window.goatcounter || {}), no_onload: false, path: hrafelYol(location.pathname)};
@@ -18,7 +18,7 @@ if (canli) {
   s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = GC + '/count';
   document.head.append(s);
 }
-const say = (path, title) => { try { window.goatcounter.count && window.goatcounter.count({path, title, event: true}); } catch (e) {} };
+const say = (path, title) => { try { window.goatcounter.count && window.goatcounter.count({path: 'hrafel-' + path, title, event: true}); } catch (e) {} };
 let ziyaret = 0;
 const ziyaretYaz = () => {
   const k = $('#ziyaret'); if (!k || ziyaret < 1000) return;
@@ -176,6 +176,12 @@ const yerlestir = (yeni, hash) => {
   document.body.className = yeni.sinif;
   for (const s of ['.ust', 'main', '.alt-serit']) $(s).replaceWith(document.importNode(yeni.dok.querySelector(s), true));
   const c = $('link[rel=canonical]'); if (c && yeni.canon) c.href = yeni.canon;
+  const meta = 'meta[name="description"],meta[property^="og:"],meta[name^="twitter:"],link[hreflang],script[type="application/ld+json"]';
+  $$(meta, document.head).forEach(el => el.remove());
+  $$(meta, yeni.dok.head).forEach(el => document.head.append(document.importNode(el, true)));
+  $('.dil-oneri')?.remove();
+  const oneri = yeni.dok.querySelector('.dil-oneri');
+  if (oneri) $('.ust').before(document.importNode(oneri, true));
   hazirla();
   const h = hash && document.getElementById(hash);
   if (h) h.scrollIntoView(); else { scrollTo({top: 0, behavior: 'instant'}); }
