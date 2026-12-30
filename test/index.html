@@ -72,6 +72,7 @@ li h2{font-size:clamp(22px,4vw,28px);letter-spacing:-.015em;margin-bottom:8px}li
     </li>
   </ol>
 
+  <a href="/destek/#sss" id="help" data-t="help" style="display:inline-block;padding:14px 0;color:inherit">Google Play ve kapalı test yardımı</a>
   <p class="small" data-t="foot">Sorun mu var? Instagram'da @hrafelstudio hesabına yaz.</p>
 </main>
 
@@ -110,6 +111,7 @@ var T = {
     s3h: "3. Oyunu indir ve testte kal",
     s3p: "Önceki iki adımı tamamladıktan sonra oyunu yükle, dene ve geri bildirim ver. 14 gün boyunca kapalı testten ayrılma. Mağaza açılmazsa Play Store’da aynı Google hesabını kullandığını kontrol et.",
     s3b: "Play Store'da aç",
+    help: "Google Play ve kapalı test yardımı",
     foot: "Sorun mu var? Instagram'da @hrafelstudio hesabına yaz."
   },
   en: {
@@ -126,6 +128,7 @@ var T = {
     s3h: "3. Install and stay in the test",
     s3p: "After both steps, install the game, play and share feedback. Stay opted in to the closed test for 14 consecutive days. If the listing is missing, check that Google Play is using the same account.",
     s3b: "Open in Play Store",
+    help: "Google Play and closed test help",
     foot: "Any problem? Message @hrafelstudio on Instagram."
   }
 };
@@ -139,6 +142,7 @@ function render() {
   document.documentElement.lang = lang;
   document.querySelector('meta[name="description"]').content = t.lead;
   document.title = t.title + ' | Hrafel Studio';
+  document.getElementById("help").href = lang === "en" ? "/en/support/#sss" : "/destek/#sss";
   var home = document.querySelector('.home');
   home.href = lang === 'en' ? '/en/' : '/';
   home.setAttribute('aria-label',lang === 'en' ? 'Hrafel Studio home' : 'Hrafel Studio ana sayfa');
