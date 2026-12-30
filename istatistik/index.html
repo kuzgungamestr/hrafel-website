@@ -37,46 +37,103 @@ button{background:var(--red);color:#fff;border:0}
 button:focus-visible,.btn:focus-visible{outline:3px solid var(--win);outline-offset:3px}
 .small{font-size:14px;color:var(--mute);margin-top:18px}
 .err{color:var(--win)}
+.card{overflow-wrap:anywhere}.sun{width:auto;min-width:120px;padding:12px;border-radius:32px;max-width:100%}.sun b{font-size:clamp(22px,6vw,36px);overflow-wrap:anywhere}button:disabled{opacity:.7;cursor:wait}
 </style>
 </head>
 <body>
 <main>
 <div class="top"><img src="../img/hrafel-logo-128.webp" alt=""><b>Hrafel Studio</b></div>
 <h1>Site istatistikleri</h1>
-<div class="hero"><div class="sun"><b id="tot">…</b></div><div><span>Toplam ziyaret</span><small id="uniq">Yükleniyor</small></div></div>
+<div class="hero"><div class="sun"><b id="tot">…</b></div><div><span>Okunabilen sayfa açılışları</span><small id="uniq">Yükleniyor</small></div></div>
 <h2>Sayfalar</h2>
 <div class="grid" id="pages"></div>
 <h2>Tıklamalar</h2>
 <div class="grid" id="clicks"></div>
 <div class="row"><button id="again" type="button">Yenile</button><a class="btn" href="https://kuzgungames.goatcounter.com" target="_blank" rel="noopener">GoatCounter paneli</a></div>
-<p class="small" id="upd"></p>
-<p class="small">Bu sayfa menüde yok ve arama motorlarına kapalı. Ziyaretin sayılmaz. GoatCounter sayıları birkaç saat gecikmeli yenileyebilir.</p>
+<p class="small" id="upd" role="status"></p>
+<p class="small">Yalnızca Hrafel · Tarih filtresi uygulanmadı. Açılışlar tekil ziyaretçiyi göstermez. Tıklamalar yalnızca Hrafel’e özel sayaçların devreye girmesinden sonraki dönemi kapsar. Kayıt ve kurulum sayıları ayrıca doğrulanmalıdır. Eksik değerler toplama katılmaz.</p>
 </main>
 <script>
-{
-const base='https://kuzgungames.goatcounter.com/counter/';
-const pages=[['%2F','Ana sayfa']];
-const clicks=[['tik-teste-katil','Kapalı teste katıl','Teste katılma sayfasına gidenler'],['tik-basin-kiti','Basın kiti','Basın bölümünü açanlar'],['tik-eposta','E-posta','E-posta bağlantısına dokunanlar']];
-const f=n=>n.toLocaleString('tr-TR');
-const num=v=>parseInt(String(v??0).replace(/\D/g,''),10)||0;
-const get=p=>fetch(base+p+'.json',{cache:'no-store'}).then(r=>r.status===404?{count:0,count_unique:0}:r.ok?r.json():Promise.reject(r.status)).then(d=>({n:num(d.count),u:num(d.count_unique)}));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const card=(t,s,v,tot)=>{const p=tot>0?Math.min(100,Math.round(v.n/tot*100)):0;return `<div class="card"><b>${f(v.n)}</b><span>${esc(t)}</span><small>${esc(s)}${tot>0?' · %'+p:''}</small><div class="bar"><i style="width:${p}%"></i></div></div>`};
-const load=async()=>{
-  const upd=document.getElementById('upd');upd.textContent='Yükleniyor…';upd.className='small';
-  try{
-    const [t,...rest]=await Promise.all([get('TOTAL'),...pages.map(p=>get(p[0])),...clicks.map(c=>get(c[0]))]);
-    const pv=rest.slice(0,pages.length),cv=rest.slice(pages.length);
-    document.getElementById('tot').textContent=f(t.n);
-    document.getElementById('uniq').textContent=f(t.u)+' tekil ziyaretçi';
-    document.getElementById('pages').innerHTML=pages.map((p,i)=>card(p[1],f(pv[i].u)+' tekil',pv[i],t.n)).join('');
-    document.getElementById('clicks').innerHTML=clicks.map((c,i)=>card(c[1],c[2],cv[i],t.n)).join('');
-    upd.textContent='Son okuma: '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'. Her 5 dakikada kendi yenilenir.';
-  }catch(e){upd.textContent='Sayılar okunamadı. Biraz sonra Yenile\'ye bas.';upd.className='small err'}
-};
-document.getElementById('again').addEventListener('click',load);
-load();setInterval(load,300000);
+'use strict';
+const $ = id => document.getElementById(id);
+const endpoint = 'https://kuzgungames.goatcounter.com/counter/';
+const events = [
+  ['tik-teste-katil','Teste katıl'],
+  ['test-group','Google Grubu'],
+  ['test-optin','Testçi ol'],
+  ['test-store','Google Play'],
+  ['kulube-haber-ver','Kulübe duyurusu'],
+  ['tik-basin-kiti-zip','Basın ZIP'],
+  ['tik-eposta','E-posta'],
+  ['tik-kuzgo-not','Kuzgo Not'],
+  ['kuzgo-not-bekleme','Kuzgo Not listesi']
+];
+const format = n => n.toLocaleString('tr-TR');
+function parseCount(v) {
+  if (!/^(?:\d+|\d{1,3}(?:[.,\s]\d{3})+)$/.test(String(v))) throw Error('count');
+  const n = Number(String(v).replace(/\D/g,''));
+  if (!Number.isSafeInteger(n)) throw Error('range');
+  return n;
 }
+async function get(url, json) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8500);
+  try {
+    const res = await fetch(url, {signal:ctrl.signal, cache:'no-store', credentials:'omit'});
+    if (json && res.status === 404) return null;
+    if (!res.ok) throw Error(String(res.status));
+    return json ? parseCount((await res.json()).count) : await res.text();
+  } finally { clearTimeout(timer); }
+}
+function pageKeys(xml) {
+  const doc = new DOMParser().parseFromString(xml,'application/xml');
+  const paths = new Set();
+  for (const el of doc.getElementsByTagName('loc')) {
+    const u = new URL(el.textContent.trim());
+    if (u.origin === 'https://hrafel.com') paths.add(u.pathname.replace(/\/$/,''));
+  }
+  if (!paths.has('') || paths.size < 2) throw Error('sitemap');
+  return [...paths].map(p=>['/hrafel'+p,p || 'Ana sayfa']);
+}
+async function load() {
+  if ($('again').disabled) return;
+  $('again').disabled = true;
+  $('upd').textContent = 'Sayaçlar okunuyor…';
+  let pages = [], missingMap = false;
+  try { pages = pageKeys(await get('/sitemap.xml',false)); } catch { missingMap = true; }
+  const jobs = [...pages, ...events.map(([key,name])=>['hrafel-'+key,name])];
+  const results = [];
+  let cursor = 0;
+  async function worker() {
+    while (cursor < jobs.length) {
+      const i = cursor++;
+      try { results[i] = await get(endpoint+encodeURIComponent(jobs[i][0])+'.json',true); }
+      catch { results[i] = undefined; }
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  const valid = results.slice(0,pages.length).filter(Number.isFinite);
+  $('tot').textContent = valid.length ? format(valid.reduce((a,b)=>a+b,0)) : '—';
+  $('uniq').textContent = missingMap ? 'Site haritası okunamadı' : valid.length+' / '+pages.length+' sayfanın sayacı okundu';
+  $('pages').replaceChildren();
+  $('clicks').replaceChildren();
+  jobs.forEach(([key,label],i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+    const value = document.createElement('b'), name = document.createElement('span'), note = document.createElement('small');
+    value.textContent=Number.isFinite(results[i]) ? format(results[i]) : '—';
+    name.textContent=label;
+    note.textContent=results[i]===null ? 'Sayaç bulunamadı' : results[i]===undefined ? 'Okuma hatası' : i<pages.length ? 'Sayfa açılışı' : 'Bağlantı tıklaması';
+    card.append(value,name,note);
+    $(i<pages.length?'pages':'clicks').append(card);
+  });
+  const failed = results.filter(n=>n===undefined).length;
+  $('upd').textContent='Son kontrol '+new Date().toLocaleString('tr-TR')+' · '+failed+' okuma hatası · '+results.filter(n=>n===null).length+' sayaç bulunamadı';
+  $('again').disabled = false;
+}
+$('again').addEventListener('click',load);
+load();
+setInterval(()=>{ if (!document.hidden) load(); },300000);
 </script>
 </body>
 </html>
