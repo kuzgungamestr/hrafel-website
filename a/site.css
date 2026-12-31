@@ -366,3 +366,24 @@ body.mahalle{--ust:#7fd0f2}
 .mah picture{margin-top:14px}.komsu{padding-block:44px 250px}.komsu picture img{object-position:62% 100%}.komsu::after{background:linear-gradient(180deg,rgba(7,14,36,.92) 42%,rgba(7,14,36,0) 70%)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.yagmur{display:none}}
 @media print{.ust,.radyo,.alt-serit,.dizi{display:none}body{background:#fff;color:#000}}
+
+/* Müzik kutusu */
+.radyo{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+.radyo-ust{position:sticky;top:0;z-index:1;background:#1f2325;gap:6px}
+.radyo-ust h2{margin-right:auto}
+.radyo .gizle[hidden],.ses-ayari[hidden]{display:none}
+.radyo-sec{margin-top:2px;gap:6px}
+.radyo-sec button{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:46px}
+.radyo-sec button:not([data-m=fm])::before{content:"";flex:none;width:0;border-left:10px solid var(--lamba);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.radyo-sec button[aria-pressed=true]{background:#342e29}
+.radyo-sec button[aria-pressed=true]::before{border:0;width:10px;height:10px;background:var(--lamba)}
+.radyo-sec [data-m=oto]{background:#2a3945;border-color:#53697a;margin-bottom:4px}
+.radyo-sec b{font-size:16px}
+.radyo-sec span{margin-left:auto;text-align:right;font-size:14px}
+.ses-ayari{display:flex;align-items:center;gap:12px;font-size:15px;margin-top:6px}
+.ses-ayari input{flex:1;min-width:40px;height:44px;accent-color:var(--lamba);cursor:pointer}
+.ses-ayari output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.radyo-ic .yapay,.radyo-ic .fm-not{font-size:13px;margin:6px 0 0}
+.radyo-ic .arsiv{border-top:1px solid var(--cizgi);padding-top:12px;margin-top:12px}
+.prova .prova-muzik{min-height:44px;color:var(--lamba);font-size:15px;margin-top:10px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:400px){.radyo-ic{padding:0 12px 12px}.radyo-sec button{gap:7px;padding:9px}.radyo-sec b{font-size:15px}.radyo-sec span{font-size:13px}}

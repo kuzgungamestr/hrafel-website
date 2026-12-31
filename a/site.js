@@ -72,7 +72,23 @@ function vardiya(s) {
   kapat.setAttribute('aria-label', de('Kapat', 'Close'));
   kapat.onclick = () => panel.close();
   const secimler = $('.kararlar', panel);
+  const muzikDugme = document.createElement('button');
+  muzikDugme.type = 'button'; muzikDugme.className = 'prova-muzik';
+  panel.append(muzikDugme);
+  function ortam(i) {
+    provaAdimi = i;
+    esle(); radyoYaz();
+    muzikDugme.hidden = !muzik || calan() === 'fm';
+    muzikDugme.textContent = calan() ? de('Müziği durdur', 'Stop music') : de('Gece müziğini aç', 'Play night theme');
+  }
+  muzikDugme.onclick = () => {
+    if (calan()) sustur();
+    else { if (!radyo) radyoKur(); radyo.dataset.calan = 'oto'; }
+    ortam(provaAdimi);
+  };
+  panel.onclose = () => ortam(null);
   function goster(i) {
+    ortam(i);
     const [baslik, metin, ...secenekler] = adimlar[i];
     $('h2', panel).textContent = baslik;
     $('p', panel).textContent = metin;
@@ -96,7 +112,10 @@ function vardiya(s) {
   }
   s.after(panel);
   baslat.hidden = false;
-  baslat.onclick = () => goster(0);
+  baslat.onclick = () => {
+    if (radyo && calan() !== 'fm' && !radyo.hidden) gizle();
+    goster(0);
+  };
 }
 
 let yagmurDur = null;
@@ -177,44 +196,100 @@ const bakisAc = b => {
   liste = $$('main .goster'); goster(liste.indexOf(b)); bakis.showModal();
 };
 
-/* Muzik: Claude FM (YouTube'un kendi oynaticisi) ya da studyonun kendi muzigi. Hicbiri kendiliginden baslamaz. */
-let radyo = null, ses = null;
-const calan = () => radyo ? radyo.dataset.calan || '' : '';
-const radyoYaz = () => {
-  $$('.radyo-ac').forEach(b => { b.setAttribute('aria-expanded', String(!!radyo && !radyo.hidden)); });
+/* Sahneye bağlı müzik, tek parça veya eski radyo. */
+let radyo = null, provaAdimi = null;
+const calan = () => radyo?.dataset.calan || '';
+const sahneTemasi = () => provaAdimi !== null || /\/kulube\//.test(location.pathname) ? 'gece'
+  : /\/kuzgun-games\//.test(location.pathname) ? 'sokak' : 'isik';
+const adlar = {isik:'İlk Işık', sokak:'Mahalle Arası', gece:'Son Bariyer'};
+const sesYolu = root.dataset.kok + 'audio/';
+const muzik = window.HrafelTemalar?.({
+  isik:sesYolu+'ilk-isik.mp3', gece:sesYolu+'son-bariyer.mp3',
+  sokak:sesYolu+'mahalle-arasi.mp3', oz:sesYolu+'kuzgun-studio.mp3'
+}, () => {
+  radyo.dataset.calan = ''; radyoYaz();
+  const b = $('.prova[open] .prova-muzik');
+  if (b) { b.textContent = de('Yüklenemedi · Tekrar dene', 'Could not load · Retry'); return; }
+  bildir(de('Müzik açılamadı. Tekrar dene.', "Music unavailable. Try again."));
+});
+function esle(imza = false) {
+  const m = calan();
+  if (!muzik || !m || m === 'fm') return;
+  muzik.vurgula(m === 'oto' && provaAdimi !== null ? [.72,.92,.46,.32,.55][provaAdimi] : 1);
+  muzik.cal(m === 'oto' ? sahneTemasi() : m, imza && m === 'oto');
+}
+function radyoYaz() {
+  $$('.radyo-ac').forEach(b => b.setAttribute('aria-expanded', String(!!radyo && !radyo.hidden)));
   root.classList.toggle('calan', !!calan());
   if (!radyo) return;
-  $('h2', radyo).textContent = de('Müzik', 'Music'); $('.kapat', radyo).textContent = de('Kapat', 'Close');
-  $('[data-m=fm] span', radyo).textContent = de("Claude'un YouTube'daki canlı yayını. Basınca YouTube'a bağlanır, YouTube çerez kullanabilir.", "Claude's live stream on YouTube. Connects to YouTube when you press it; YouTube may use cookies.");
-  $('[data-m=oz] b', radyo).textContent = de('Stüdyo müziği', 'Studio music');
-  $('[data-m=oz] span', radyo).textContent = calan() === 'oz' ? de('Çalıyor. Durdurmak için bas.', 'Playing. Press to stop.') : de('Kendi kısa döngümüz.', 'Our own short loop.');
-  $('[data-m=oz]', radyo).setAttribute('aria-pressed', String(calan() === 'oz'));
-  const n = $('.fm-not', radyo); n.replaceChildren(de('Yayın Claude kanalına aittir. ', 'The stream belongs to the Claude channel. '));
+  $('h2', radyo).textContent = de('Müzik', 'Music');
+  $('.kapat', radyo).textContent = calan() ? de('Durdur', 'Stop') : de('Kapat', 'Close');
+  $('.gizle', radyo).textContent = de('Küçült', 'Minimize');
+  $('.gizle', radyo).hidden = !calan() || calan() === 'fm';
+  $('.ses-ayari', radyo).hidden = calan() === 'fm';
+  $('.ses-ayari span', radyo).textContent = de('Ses düzeyi', 'Volume');
+  $('.ses-ayari output', radyo).textContent = (muzik?.duzey ?? 0) + '%';
+  $('.yapay', radyo).textContent = de('Üç tema OpenAI Sound ile üretildi.', 'Three themes generated with OpenAI Sound.');
+  const basliklar = {oto:de('Sahneye göre çal', 'Follow the scene'), ...adlar, oz:de('Stüdyo müziği', 'Studio music')};
+  const alt = {oto:adlar[sahneTemasi()], isik:'Hrafel Studio', sokak:de('Kuzgun Oyun','Kuzgun Games'), gece:'Kulübe', oz:de('Arşiv','Archive')};
+  for (const [ad, baslik] of Object.entries(basliklar)) {
+    const b = $('[data-m='+ad+']', radyo);
+    b.disabled = !muzik;
+    $('b', b).textContent = baslik;
+    $('span', b).textContent = alt[ad];
+    b.setAttribute('aria-pressed', String(calan() === ad));
+  }
+  $('[data-m=fm] span', radyo).textContent = de('YouTube canlı yayını', 'YouTube live stream');
+  const n = $('.fm-not', radyo);
+  n.replaceChildren(de('Claude FM açıldığında YouTube çerez kullanabilir. ', 'YouTube may use cookies when you start Claude FM. '));
   const a = document.createElement('a'); a.href = 'https://www.youtube.com/watch?v=tRsQsTMvPNg'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = de("YouTube'da aç", 'Open on YouTube'); n.append(a);
-};
-const sustur = () => { if (ses) { ses.pause(); } const f = $('iframe', radyo); if (f) f.remove(); $('[data-m=fm]', radyo).hidden = false; radyo.dataset.calan = ''; };
-const radyoKur = () => {
+}
+function sustur() {
+  muzik?.dur();
+  $('iframe', radyo)?.remove();
+  $('[data-m=fm]', radyo).hidden = false;
+  radyo.dataset.calan = '';
+}
+function gizle() {
+  radyo.hidden = true; radyoYaz(); $('.radyo-ac')?.focus({preventScroll:true});
+}
+function radyoKur() {
   radyo = document.createElement('section'); radyo.className = 'radyo'; radyo.setAttribute('aria-labelledby', 'radyo-b'); radyo.hidden = true;
-  radyo.innerHTML = '<div class="radyo-ust"><h2 id="radyo-b" tabindex="-1"></h2><button class="arac kapat" type="button"></button></div><div class="fm-yer"></div><div class="radyo-ic"><p class="fm-not"></p><div class="radyo-sec"><button type="button" data-m="fm"><b>Claude FM</b><span></span></button><button type="button" data-m="oz"><b></b><span></span></button></div></div>';
+  radyo.innerHTML = '<div class="radyo-ust"><h2 id="radyo-b" tabindex="-1"></h2><button class="arac gizle" type="button"></button><button class="arac kapat" type="button"></button></div><div class="fm-yer"></div><div class="radyo-ic"><div class="radyo-sec"></div><label class="ses-ayari"><span></span><input type="range" min="0" max="100"><output></output></label><p class="yapay"></p><div class="radyo-sec arsiv"><button type="button" data-m="oz"><b></b><span></span></button><button type="button" data-m="fm"><b>Claude FM</b><span></span></button></div><p class="fm-not"></p></div>';
+  for (const m of ['oto', ...Object.keys(adlar)]) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.m = m; b.innerHTML = '<b></b><span></span>';
+    $('.radyo-sec', radyo).append(b);
+  }
+  const ayar = $('input', radyo);
+  ayar.value = muzik?.duzey ?? 0;
+  ayar.oninput = () => { muzik?.ayarla(ayar.valueAsNumber); $('output', radyo).textContent = ayar.value + '%'; };
   document.body.append(radyo);
-  radyo.addEventListener('click', async e => {
-    if (e.target.closest('.kapat')) { sustur(); radyo.hidden = true; radyoYaz(); const b = $('.radyo-ac'); b && b.focus(); return; }
+  radyo.addEventListener('click', e => {
+    if (e.target.closest('.kapat')) { sustur(); gizle(); return; }
+    if (e.target.closest('.gizle')) return gizle();
     const m = e.target.closest('[data-m]'); if (!m) return;
-    const eski = calan(); sustur();
-    if (m.dataset.m === 'fm') {
-      if (taslak) { bildir('Taslak sayfasında YouTube açılmıyor. Siteye konunca burada çalacak.'); radyoYaz(); return; }
+    const ad = m.dataset.m, eski = calan();
+    if (ad === eski) sustur();
+    else if (ad === 'fm') {
+      sustur();
+      if (taslak) { bildir(de('Önizlemede yayın kapalı.', 'Stream unavailable in preview.')); radyoYaz(); return; }
       const f = document.createElement('iframe');
       f.title = 'Claude FM, YouTube'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.src = 'https://www.youtube-nocookie.com/embed/tRsQsTMvPNg?autoplay=1&playsinline=1&rel=0';
       $('.fm-yer', radyo).append(f); m.hidden = true; radyo.dataset.calan = 'fm';
-    } else if (eski !== 'oz') {
-      if (!ses) { ses = new Audio(root.dataset.kok + 'audio/kuzgun-studio.mp3'); ses.loop = true; ses.volume = .55; }
-      try { await ses.play(); radyo.dataset.calan = 'oz'; } catch (h) { bildir(de('Müzik açılamadı. Bir daha dene.', "The music didn't start. Try again.")); }
+    } else {
+      if (eski === 'fm') sustur();
+      radyo.dataset.calan = ad;
+      esle(!eski);
     }
     radyoYaz();
   });
-};
+  radyo.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (calan() === 'fm') sustur(); gizle(); }
+  });
+}
 
 /* Dokunuslar */
 const kuzgoSoz = {
@@ -225,7 +300,7 @@ const menuKapat = () => { const m = $('.menu'), b = $('.menu-ac'); if (m) { m.cl
 document.addEventListener('click', e => {
   const t = e.target; let b;
   if ((b = t.closest('.menu-ac'))) { const a = $('.menu').classList.toggle('acik-menu'); b.setAttribute('aria-expanded', String(a)); return; }
-  if (t.closest('.radyo-ac')) { if (!radyo) radyoKur(); radyo.hidden = false; radyoYaz(); $('h2', radyo).focus({preventScroll: true}); return; }
+  if (t.closest('.radyo-ac')) { if (!radyo) radyoKur(); else if (!radyo.hidden && calan() !== 'fm') return gizle(); radyo.hidden = false; radyoYaz(); $('h2', radyo).focus({preventScroll: true}); return; }
   if ((b = t.closest('.goster'))) return bakisAc(b);
   if ((b = t.closest('[data-kopya]'))) {
     const m = $('#' + b.dataset.kopya).innerText;
@@ -289,7 +364,7 @@ if (!taslak) {
 }
 
 const hazirla = () => {
-  sahne(); ziyaretYaz(); radyoYaz();
+  provaAdimi = null; sahne(); ziyaretYaz(); esle(); radyoYaz();
   const o = $('.dil-oneri'); // Turkce sayfaya yabanci dilli tarayiciyla gelene Ingilizcesini goster
   if (o) { let k = null; try { k = localStorage.getItem('kg-lang'); } catch (e) {} o.hidden = !!k || /^tr/i.test(navigator.language || 'tr'); }
 };
