@@ -45,10 +45,65 @@ const bildir = m => {
 };
 
 /* Acilis: 19:58, 19:59, 20:00. Kulubenin isigi yanar. */
+/* Ana sayfa yeniden yüklendiğinde de aynı provayı aç. */
+function vardiya(s) {
+  const baslat = $('.prova-ac', s);
+  if (!baslat || !window.HTMLDialogElement) return;
+  const adimlar = [
+    [de('“Beni hatırlamadın mı?”', '“Don’t you remember me?”'),
+      de('Sürücü B-12’deki arkadaşına geldiğini söylüyor. Plaka listede yok. Arkada iki araç daha bekliyor.', 'The driver says he’s visiting a friend in B-12. His plate isn’t on the list. Two more cars are waiting.'),
+      [de('Daireyi dahili hattan ara', 'Call the flat on the intercom'), 1],
+      [de('Sırayı bekletmeden bariyeri aç', 'Raise the barrier to keep the line moving'), 2]],
+    [de('“Evet, birini bekliyordum.”', '“Yes, I’m expecting someone.”'),
+      de('Daire sakini bir taksi çağırmış. Kapıdaki sürücü ise arkadaşını görmeye geldiğini söylemişti.', 'The resident ordered a taxi. The driver at the gate said he was here to see a friend.'),
+      [de('Aracı bekleme alanına yönlendir', 'Ask him to pull into the waiting bay'), 3],
+      [de('Onay geldi, içeri al', 'That counts as confirmation. Let him in'), 4]],
+    [de('Bariyer kapandı.', 'The barrier comes down.'), de('B-12’den telefon geldi. Bekledikleri taksi hâlâ yolda. Şimdi giren aracı bulman gerekiyor.', 'B-12 calls. Their taxi is still on its way. Now you have to find the car you just let in.')],
+    [de('Kuyruk dağıldı.', 'The queue clears.'), de('Diğer araçlar geçerken sürücü adresi tekrar kontrol etti. Aradığı B-12 yan sitedeymiş.', 'As the other cars pass, the driver checks the address again. He needs B-12 in the complex next door.')],
+    [de('Taksi de kapıda.', 'The taxi arrives too.'), de('İki sürücü de B-12 için geldiğini söylüyor. Hangi aracın beklendiğini netleştirmeden bariyeri açtın.', 'Both drivers say they’re here for B-12. You opened the gate before finding out which one was expected.')]
+  ];
+  const panel = document.createElement('dialog');
+  panel.className = 'prova';
+  panel.setAttribute('aria-labelledby', 'prova-baslik');
+  panel.setAttribute('aria-describedby', 'prova-metin');
+  panel.innerHTML = '<div><small></small><button type="button">×</button></div><h2 tabindex="-1" id="prova-baslik"></h2><p id="prova-metin"></p><div class="kararlar"></div>';
+  $('small', panel).textContent = de('Vardiya provası · Örnek senaryo', 'Trial shift · Sample scenario');
+  const kapat = $('button', panel);
+  kapat.setAttribute('aria-label', de('Kapat', 'Close'));
+  kapat.onclick = () => panel.close();
+  const secimler = $('.kararlar', panel);
+  function goster(i) {
+    const [baslik, metin, ...secenekler] = adimlar[i];
+    $('h2', panel).textContent = baslik;
+    $('p', panel).textContent = metin;
+    secimler.replaceChildren();
+    if (!secenekler.length) {
+      const test = document.createElement('a');
+      test.href = '/test/';
+      test.textContent = de('Kapalı teste katıl', 'Join the closed test');
+      secimler.append(test);
+      secenekler.push([de('Başka bir karar dene', 'Try a different choice'), 0]);
+    }
+    for (const [etiket, sonraki] of secenekler) {
+      const b = document.createElement('button');
+      b.textContent = etiket;
+      b.onclick = () => goster(sonraki);
+      secimler.append(b);
+    }
+    if (!panel.open) panel.showModal();
+    $('h2', panel).focus({preventScroll:true});
+    panel.scrollTop = 0;
+  }
+  s.after(panel);
+  baslat.hidden = false;
+  baslat.onclick = () => goster(0);
+}
+
 let yagmurDur = null;
 const sahne = () => {
   if (yagmurDur) { yagmurDur(); yagmurDur = null; }
   const s = $('.sahne'); if (!s) { root.classList.remove('bekliyor', 'yandi'); return; }
+  vardiya(s);
   const saat = $('.saat', s), once = $('[data-once]', s), sonra = $('[data-sonra]', s);
   const bitir = () => { saat.textContent = '20:00'; once.hidden = true; sonra.hidden = false; };
   if (root.classList.contains('bekliyor')) {
@@ -57,14 +112,14 @@ const sahne = () => {
     setTimeout(() => { bitir(); root.classList.remove('bekliyor'); root.classList.add('yandi'); }, 1800);
     try { sessionStorage.setItem('hrafel-nobet', '1'); } catch (e) {}
   } else bitir();
-  if (sakin.matches) return;
+  let durdu = sakin.matches;
   const c = $('.yagmur', s), x = c.getContext('2d'); let w, h, gor = true, raf = 0, son = 0;
   if (!x) return;
   const compact = matchMedia('(max-width:700px)').matches;
   const damla = Array.from({length: compact ? 48 : 90}, () => ({x: Math.random(), y: Math.random(), v: .8 + Math.random() * .5, l: 9 + Math.random() * 12}));
   const boy = () => { const d = Math.min(compact ? 1.5 : 2, devicePixelRatio || 1); w = c.clientWidth; h = c.clientHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); };
   const ciz = t => {
-    raf = 0; if (!gor || document.hidden || !c.isConnected) return;
+    raf = 0; if (durdu || !gor || document.hidden || !c.isConnected) return;
     if (!w || !h || (compact && t - son < 30)) { raf=requestAnimationFrame(ciz); return; }
     const dt = Math.min(50, t - son); son = t;
     x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(214,228,250,.2)'; x.lineWidth = 1; x.beginPath();
@@ -75,9 +130,23 @@ const sahne = () => {
     }
     x.stroke(); raf = requestAnimationFrame(ciz);
   };
-  const git = () => { if (!raf) { son = performance.now(); raf = requestAnimationFrame(ciz); } };
+  const git = () => { if (!durdu && !raf) { son = performance.now(); raf = requestAnimationFrame(ciz); } };
   const io = new IntersectionObserver(es => { gor = es[0].isIntersecting; if (gor) git(); }); io.observe(s);
   const gorunur = () => { if (!document.hidden) git(); };
+  const anahtar = $('.yagmur-dugme', s);
+  if (anahtar) {
+    const etiket = () => {
+      anahtar.textContent = durdu ? de('Yağmuru aç', 'Start rain') : de('Yağmuru durdur', 'Pause rain');
+    };
+    anahtar.hidden = false;
+    etiket();
+    anahtar.onclick = () => {
+      durdu = !durdu;
+      etiket();
+      if (durdu) x.clearRect(0, 0, w, h);
+      else git();
+    };
+  }
   boy(); addEventListener('resize', boy); document.addEventListener('visibilitychange', gorunur); git();
   yagmurDur = () => { gor = false; cancelAnimationFrame(raf); io.disconnect(); removeEventListener('resize', boy); document.removeEventListener('visibilitychange', gorunur); };
 };

@@ -71,7 +71,7 @@ button{font:inherit;color:inherit}
 .sahne .yagmur{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
 .sahne .ic{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-block:clamp(28px,8vh,96px) clamp(22px,4vh,40px)}
 .sahne .soz{max-width:820px}
-.sahne h1{font-size:clamp(40px,min(4.9vw,9.6svh),80px)}
+.sahne h1{font-size:clamp(58px,min(8.1vw,13svh),128px);line-height:.94;letter-spacing:-.06em;font-weight:800}
 .sahne .giris{color:#d3d5da;margin-top:22px;max-width:44ch}
 .sahne .kim{font-weight:600;font-size:17px;color:var(--lamba);margin-bottom:16px}
 .vurgu{transition:opacity .5s}
@@ -85,6 +85,25 @@ button{font:inherit;color:inherit}
 .nobet .d.ana{background:var(--kor);border-color:var(--kor)}
 .nobet .d.ana:hover{background:#efa36c}
 /* 19:58: kulube karanlik, "kimsenin gormedigi" de oyle. 20:00: ikisi de aydinlanir. */
+.prova-ac[hidden],.yagmur-dugme[hidden]{display:none}
+.sahne .kim{display:flex;align-items:center;gap:12px;letter-spacing:.04em}
+.sahne .kim:before{content:"";height:2px;width:30px;background:currentColor}
+.sahne .vurgu{display:block;color:var(--lamba)}
+.nobet .prova-ac.ana{background:var(--lamba);border-color:var(--lamba);cursor:pointer;gap:10px}
+.prova-ac:before{content:"";border-left:11px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.yagmur-dugme{margin-left:auto;background:#080f1ab0;border:1px solid #ffffff47;border-radius:5px;font-size:14px;min-height:44px;padding:4px 12px;cursor:pointer}
+.prova{color:#fffbed;width:min(92vw,540px);background:linear-gradient(150deg,#17273e,#0b1322);border:1px solid #6e829766;border-radius:18px;padding:clamp(20px,4vw,36px)}
+.prova::backdrop{background:#040a16ce;backdrop-filter:blur(6px)}
+.prova>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--lamba);font-weight:600}
+.prova button{background:none;cursor:pointer;border:none}
+.prova>div:first-child button{font-size:28px;width:44px;height:44px}
+.prova h2{font-size:clamp(26px,4vw,40px);margin:16px 0;outline:none}
+.prova p{color:#d3dce9}
+.kararlar{display:grid;gap:10px;margin-top:24px}
+.kararlar>*{padding:13px 15px;text-align:left;border:1px solid #ffffff45!important;border-radius:8px;background:#ffffff08}
+.kararlar>*:hover{border-color:var(--lamba)!important}
+.kararlar a{background:var(--lamba);color:#101624;font-weight:700;text-decoration:none}
+body:has(.prova[open]){overflow:hidden}
 .bekliyor .sahne .kapali{opacity:1}
 .bekliyor .sahne .vurgu{opacity:.16}
 .yandi .sahne .kapali{animation:yan .7s steps(1) both}
@@ -265,14 +284,20 @@ body{font-size:17px}
 .sahne .tuval .kapali{left:12.731%;top:47.222%;width:87.963%;height:52.778%}
 .sahne .perde{background:linear-gradient(180deg,rgba(7,14,36,.82) 0,rgba(7,14,36,.66) 40%,rgba(7,14,36,0) 58%,rgba(7,14,36,0) 74%,rgba(7,14,36,.8) 88%)}
 .sahne .ic{padding-block:22px 20px}
-.sahne h1{font-size:clamp(33px,9.6vw,44px)}
+.sahne h1{font-size:clamp(42px,12vw,72px)}
 .sahne h1 br{display:none}
 .sahne .giris{font-size:17px;margin-top:14px;line-height:1.42}
 .sahne .kim{font-size:16px;margin-bottom:10px}
 .nobet{gap:12px 14px}
 .saat{font-size:42px}
 .nobet p{font-size:16px}
-.nobet .dizi{flex-wrap:nowrap;gap:10px;order:3;margin:0}
+.nobet .dizi{display:grid;grid-template-columns:1fr 1fr;gap:8px;order:3;margin:0}
+.nobet .dizi a:last-child{grid-column:1/-1;min-height:42px;padding:6px}
+.nobet .dizi .d{font-size:15px;padding-inline:5px}
+.nobet p{display:none}
+.yagmur-dugme{font-size:13px}
+.sahne .kim{font-size:14px}
+
 .nobet .d{flex:1;padding:10px 12px;min-height:50px;font-size:16px}
 .kapak{min-height:clamp(640px,calc(100svh - var(--tepe)),820px);align-items:flex-end;padding-block:0 28px}
 .kapak picture{bottom:auto;height:54%}
